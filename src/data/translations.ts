@@ -23,6 +23,9 @@ export interface TranslationSchema {
     currencyBadge: string;
     livePill: string;
     switchLang: string;
+    replay: string;
+    pause: string;
+    play: string;
   };
   arrival: {
     eyebrow: string;
@@ -160,6 +163,9 @@ export const translations: Record<Language, TranslationSchema> = {
       currencyBadge: "BDT",
       livePill: "Live on Cloudflare Pages",
       switchLang: "বাংলায় পড়ুন",
+      replay: "Play again",
+      pause: "Pause the reviews",
+      play: "Play the reviews",
     },
     arrival: {
       eyebrow: "The Arrival",
@@ -426,6 +432,9 @@ export const translations: Record<Language, TranslationSchema> = {
       currencyBadge: "বাংলাদেশ টাকা",
       livePill: "ক্লাউডফ্লেয়ার পেজেসে লাইভ",
       switchLang: "English",
+      replay: "আবার চালান",
+      pause: "রিভিউ থামান",
+      play: "রিভিউ চালান",
     },
     arrival: {
       eyebrow: "স্বাগতম — এক প্রশান্তির নীড়",

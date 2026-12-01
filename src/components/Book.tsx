@@ -39,6 +39,7 @@ export function Book({
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [canLoadVideo, setCanLoadVideo] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
   const [videoEnded, setVideoEnded] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
 
@@ -49,6 +50,10 @@ export function Book({
 
   const orientationKey = isPortrait ? "mobile" : "desktop";
   const clipConfig = clip[orientationKey];
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "sent" | "mail" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -104,7 +109,7 @@ export function Book({
       } else if (!entry.isIntersecting) {
         vid.pause();
       }
-    }, { threshold: 0.5 });
+    }, { threshold: 0.15 });
 
     loadObs.observe(el);
     playObs.observe(el);
@@ -113,7 +118,7 @@ export function Book({
       loadObs.disconnect();
       playObs.disconnect();
     };
-  }, [shouldAnimate]);
+  }, [shouldAnimate, orientationKey]);
 
   const nights = checkIn && checkOut ? Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 864e5) : 0;
   const isFormReady = isStatic || !shouldAnimate || videoEnded || unlocked;
@@ -203,9 +208,11 @@ export function Book({
           />
         </picture>
 
-        {shouldAnimate && canLoadVideo && (
+        {shouldAnimate && canLoadVideo && hasMounted && (
           <video
+            key={orientationKey}
             ref={videoRef}
+            autoPlay
             muted
             playsInline
             preload="auto"
@@ -215,8 +222,8 @@ export function Book({
             height={clipConfig.height}
             onCanPlay={(e) => {
               const rect = sectionRef.current?.getBoundingClientRect();
-              if (rect && rect.top < 0.5 * window.innerHeight && rect.bottom > 0.5 * window.innerHeight) {
-                e.currentTarget.play().catch(() => {});
+              if (rect && rect.top < window.innerHeight && rect.bottom > 0) {
+                e.currentTarget.play().catch(() => setUnlocked(true));
               }
             }}
             onTimeUpdate={(e) => {
@@ -248,9 +255,9 @@ export function Book({
                 vid.play().catch(() => {});
               }
             }}
-            className="absolute top-24 right-5 z-10 h-10 rounded-full border border-screen-foreground/50 px-4 text-sm transition-colors hover:bg-screen-foreground hover:text-screen sm:right-8 md:right-12"
+            className="absolute top-20 right-4 z-10 h-10 rounded-full border border-screen-foreground/40 bg-screen/65 px-4 text-xs sm:text-sm font-medium text-screen-foreground backdrop-blur-md transition-colors hover:bg-screen-foreground hover:text-screen sm:top-24 sm:right-8 md:right-12"
           >
-            {ui.replay}
+            {t.ui.replay}
           </button>
         )}
       </div>
@@ -268,11 +275,16 @@ export function Book({
             </span>
           </Reveal>
           <Reveal variant="rise" static={isStatic} delay={80} as="h2" className="mt-1">
-            <span id={`${headingId}-h`} className="block max-w-[11ch] text-[clamp(3rem,7vw,6.25rem)] leading-[0.95] font-[340]">
+            <span
+              id={`${headingId}-h`}
+              className={`block max-w-[11ch] text-[clamp(2.5rem,7vw,6.25rem)] font-[340] ${
+                lang === "bn" ? "leading-[1.22]" : "leading-[0.95]"
+              }`}
+            >
               {t.book.heading}
             </span>
           </Reveal>
-          <p className="mt-6 max-w-[38ch] text-lg text-screen-foreground/90">{t.book.text}</p>
+          <p className="mt-6 max-w-[38ch] text-base sm:text-lg text-screen-foreground/90">{t.book.text}</p>
         </div>
 
         {/* Right Column Booking Card */}
@@ -294,9 +306,9 @@ export function Book({
 
               <form onSubmit={handleSubmit} className="mt-6 grid gap-4 text-sm">
                 {/* Dates: Check-in / Checkout */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor={`${headingId}-arrival`} className="block px-4 pt-2.5 pb-2 text-xs font-semibold tracking-[0.02em]">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
+                  <div className="min-w-0">
+                    <label htmlFor={`${headingId}-arrival`} className="block px-3 sm:px-4 pt-2.5 pb-2 text-xs font-semibold tracking-[0.02em]">
                       {fields.arrival}
                     </label>
                     <input
@@ -307,12 +319,12 @@ export function Book({
                       min={minDate}
                       value={checkIn}
                       onChange={(e) => setCheckIn(e.target.value)}
-                      className="h-12 w-full rounded-xl border border-input bg-background px-4 text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30"
+                      className="h-12 w-full min-w-0 rounded-xl border border-input bg-background px-3 sm:px-4 text-base md:text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30"
                     />
                   </div>
 
-                  <div>
-                    <label htmlFor={`${headingId}-departure`} className="block px-4 pt-2.5 pb-2 text-xs font-semibold tracking-[0.02em]">
+                  <div className="min-w-0">
+                    <label htmlFor={`${headingId}-departure`} className="block px-3 sm:px-4 pt-2.5 pb-2 text-xs font-semibold tracking-[0.02em]">
                       {fields.departure}
                     </label>
                     <input
@@ -323,7 +335,7 @@ export function Book({
                       min={checkIn || minDate}
                       value={checkOut}
                       onChange={(e) => setCheckOut(e.target.value)}
-                      className="h-12 w-full rounded-xl border border-input bg-background px-4 text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30"
+                      className="h-12 w-full min-w-0 rounded-xl border border-input bg-background px-3 sm:px-4 text-base md:text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30"
                     />
                   </div>
                 </div>
@@ -337,7 +349,7 @@ export function Book({
                     id={`${headingId}-guests`}
                     name="guests"
                     defaultValue="2"
-                    className="h-12 w-full rounded-xl border border-input bg-background px-4 text-foreground transition-colors focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30"
+                    className="h-12 w-full rounded-xl border border-input bg-background px-4 text-base md:text-sm text-foreground transition-colors focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30"
                   >
                     {Array.from({ length: booking.maxGuests }, (_, i) => i + 1).map((n) => (
                       <option key={n} value={n}>
@@ -349,7 +361,7 @@ export function Book({
 
                 {/* Contact: Name & Email */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
+                  <div className="min-w-0">
                     <label htmlFor={`${headingId}-name`} className="block px-4 pt-2.5 pb-2 text-xs font-semibold tracking-[0.02em]">
                       {fields.name}
                     </label>
@@ -359,11 +371,11 @@ export function Book({
                       type="text"
                       required
                       autoComplete="name"
-                      className="h-12 w-full rounded-xl border border-input bg-background px-4 text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30"
+                      className="h-12 w-full rounded-xl border border-input bg-background px-4 text-base md:text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30"
                     />
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <label htmlFor={`${headingId}-email`} className="block px-4 pt-2.5 pb-2 text-xs font-semibold tracking-[0.02em]">
                       {fields.email}
                     </label>
@@ -373,7 +385,7 @@ export function Book({
                       type="email"
                       required
                       autoComplete="email"
-                      className="h-12 w-full rounded-xl border border-input bg-background px-4 text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30"
+                      className="h-12 w-full rounded-xl border border-input bg-background px-4 text-base md:text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30"
                     />
                   </div>
                 </div>
@@ -387,7 +399,7 @@ export function Book({
                     id={`${headingId}-message`}
                     name="message"
                     rows={2}
-                    className="w-full rounded-xl border border-input bg-background p-4 text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30 resize-none"
+                    className="w-full rounded-xl border border-input bg-background p-4 text-base md:text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-ring focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-ring/30 resize-none"
                   />
                 </div>
 

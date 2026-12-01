@@ -42,7 +42,7 @@ export function Counter({
   format = (v) => v.toLocaleString("en-GB"),
 }: CounterProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, "0px 0px -15% 0px");
+  const inView = useInView(ref, "0px 0px -4% 0px");
   const [displayValue, setDisplayValue] = useState(isStatic ? value : 0);
 
   useEffect(() => {

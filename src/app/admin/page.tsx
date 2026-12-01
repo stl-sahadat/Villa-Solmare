@@ -302,33 +302,35 @@ export default function AdminPage() {
       </header>
 
       {/* Main Container */}
-      <div className="flex-1 max-w-7xl w-full mx-auto p-6 md:p-12 grid grid-cols-1 md:grid-cols-12 gap-8">
+      <div className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 md:p-12 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
         {/* Navigation Sidebar Tabs */}
-        <aside className="md:col-span-3 space-y-1">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold px-3 mb-3">
+        <aside className="md:col-span-3">
+          <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold px-3 mb-3 hidden md:block">
             Configuration Modules
           </p>
-          {[
-            { id: "general", label: "🏛️ Site & Pricing" },
-            { id: "owner", label: "👤 Owner & Contact" },
-            { id: "intro", label: "🏡 The House (Intro)" },
-            { id: "walk", label: "🚪 Inside Walkthrough" },
-            { id: "amenities", label: "🌿 Amenities & Area" },
-            { id: "guests", label: "⭐ Guest Reviews" },
-            { id: "faq", label: "❓ FAQ Accordion" },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as AdminTab)}
-              className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all ${
-                activeTab === tab.id
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-card"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar md:block md:space-y-1 md:pb-0">
+            {[
+              { id: "general", label: "Site & Pricing" },
+              { id: "owner", label: "Owner & Contact" },
+              { id: "intro", label: "The House" },
+              { id: "walk", label: "Inside Walkthrough" },
+              { id: "amenities", label: "Amenities & Area" },
+              { id: "guests", label: "Guest Reviews" },
+              { id: "faq", label: "FAQ Accordion" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as AdminTab)}
+                className={`shrink-0 md:w-full text-left px-4 py-2.5 md:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
+                  activeTab === tab.id
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground bg-card md:bg-transparent hover:text-foreground hover:bg-card"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </aside>
 
         {/* Content Tab Panels */}

@@ -56,7 +56,7 @@ export function GalleryDialog({
         onClose();
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="fixed inset-0 m-0 h-dvh w-screen overflow-hidden bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+      className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none overflow-hidden bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
     >
       <div
         className="absolute inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] bottom-0 overflow-y-auto overscroll-contain rounded-t-[2rem] bg-background text-foreground transition-transform duration-[650ms] [transition-timing-function:var(--ease-door)] md:top-6 md:inset-x-6 md:rounded-t-[2rem]"
@@ -64,15 +64,15 @@ export function GalleryDialog({
       >
         <div className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur-xl">
           <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-border" aria-hidden="true" />
-          <div className="flex h-14 items-center justify-between px-5 sm:px-8 md:h-16 md:px-10">
-            <p className="font-display text-xl">
+          <div className="flex h-14 items-center justify-between gap-3 px-5 sm:px-8 md:h-16 md:px-10">
+            <p className="font-display text-lg sm:text-xl whitespace-nowrap truncate">
               {siteName}{" "}
-              <span className="font-sans text-sm text-muted-foreground">· {count(photos.length)}</span>
+              <span className="font-sans text-xs sm:text-sm text-muted-foreground">· {count(photos.length)}</span>
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="flex h-11 items-center gap-3 rounded-full px-4 transition-colors hover:bg-muted"
+              className="flex h-11 shrink-0 items-center gap-2 sm:gap-3 rounded-full px-3 sm:px-4 transition-colors hover:bg-muted"
             >
               {closeLabel}
               <span aria-hidden="true" className="relative block h-4 w-4">
@@ -181,13 +181,13 @@ export function Walk({
               <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-screen/60 to-transparent" />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-screen/70 to-transparent" />
 
-              {/* Top-Left Stepper HUD Card */}
+              {/* Top Stepper HUD Card & Mobile Gallery Button in unified non-overlapping row */}
               <div
-                className={`absolute top-[calc(5.25rem+env(safe-area-inset-top))] left-0 md:top-28 ${padding}`}
+                className={`absolute inset-x-0 top-[calc(4.75rem+env(safe-area-inset-top))] flex items-start justify-between gap-2 md:top-28 ${padding}`}
               >
-                <div className="rounded-2xl border border-screen-foreground/15 bg-screen/55 px-4 py-3 text-screen-foreground backdrop-blur-xl sm:w-[26rem]">
+                <div className="min-w-0 flex-1 rounded-2xl border border-screen-foreground/15 bg-screen/55 px-3.5 py-2.5 sm:px-4 sm:py-3 text-screen-foreground backdrop-blur-xl sm:max-w-[26rem]">
                   <Slate index={index} label={displayLabel} />
-                  <ol className="mt-3 grid grid-flow-col gap-2" aria-label={displayLabel}>
+                  <ol className="mt-2.5 sm:mt-3 grid grid-flow-col gap-2" aria-label={displayLabel}>
                     {displayRooms.map((room, idx) => (
                       <li key={room.name} className="min-w-0">
                         <span
@@ -219,6 +219,18 @@ export function Walk({
                     ))}
                   </ol>
                 </div>
+
+                {/* Mobile Floating Button: Show all photos */}
+                {!isStatic && (
+                  <button
+                    type="button"
+                    onClick={() => setIsGalleryOpen(true)}
+                    className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-screen-foreground px-3.5 text-xs sm:text-sm font-medium text-screen shadow-md transition-transform active:scale-[0.95] md:hidden"
+                  >
+                    <Icon name="grid" className="h-3.5 w-3.5 shrink-0" />
+                    <span className="whitespace-nowrap">{displayShowAll}</span>
+                  </button>
+                )}
               </div>
 
               {/* Bottom Room Description Cards & Show All Photos Button */}
@@ -237,14 +249,14 @@ export function Walk({
                           aria-hidden={!isCurrent}
                         >
                           <Reveal open={isCurrent} static={isStatic} className="rounded-2xl">
-                            <div className="rounded-2xl border border-screen-foreground/15 bg-screen/55 p-5 text-screen-foreground backdrop-blur-xl md:p-7">
-                              <p lang={lang === "bn" ? "bn" : "it"} className="font-display text-lg italic opacity-90">
+                            <div className="rounded-2xl border border-screen-foreground/15 bg-screen/60 p-4 text-screen-foreground backdrop-blur-xl sm:p-5 md:p-7">
+                              <p lang={lang === "bn" ? "bn" : "it"} className="font-display text-sm sm:text-lg italic opacity-90">
                                 {room.italian}
                               </p>
-                              <h2 className="mt-1 text-[clamp(2.1rem,5vw,3.75rem)] leading-tight">
+                              <h2 className="mt-0.5 sm:mt-1 text-[clamp(1.6rem,5vw,3.75rem)] leading-tight">
                                 {room.name}
                               </h2>
-                              <p className="mt-3 text-base md:text-lg opacity-85 leading-relaxed">
+                              <p className="mt-2 sm:mt-3 text-sm sm:text-base md:text-lg opacity-85 leading-relaxed">
                                 {room.text}
                               </p>
                             </div>
@@ -267,18 +279,6 @@ export function Walk({
                   )}
                 </div>
               </div>
-
-              {/* Mobile Floating Button: Show all photos */}
-              {!isStatic && (
-                <button
-                  type="button"
-                  onClick={() => setIsGalleryOpen(true)}
-                  className="absolute top-[calc(5.75rem+env(safe-area-inset-top))] right-5 flex h-10 items-center gap-2 rounded-full bg-screen-foreground px-4 text-sm font-medium text-screen transition-transform active:scale-[0.95] md:hidden"
-                >
-                  <Icon name="grid" className="h-4 w-4" />
-                  {displayShowAll}
-                </button>
-              )}
             </>
           );
         }}

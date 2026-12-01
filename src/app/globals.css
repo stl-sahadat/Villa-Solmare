@@ -99,6 +99,7 @@ html {
   font-family: var(--font-geist);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Bengali artistic typography (Charukola Round / Charukola Unicode) */
@@ -118,6 +119,13 @@ html[lang="bn"] h2,
 html[lang="bn"] h3 {
   font-family: "Charukola Round", "Charukola", serif !important;
   letter-spacing: -0.01em;
+}
+
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h1 > span,
+html[lang="bn"] h2 > span {
+  line-height: 1.24;
 }
 
 html[lang="bn"] .font-sans,
@@ -154,15 +162,17 @@ html[lang="bn"] span {
   inset: 0;
   transform: translateY(105%);
 }
-:hover > .roll > .roll-a,
-a:hover .roll-a,
-button:hover .roll-a {
-  transform: translateY(-105%);
-}
-:hover > .roll > .roll-b,
-a:hover .roll-b,
-button:hover .roll-b {
-  transform: translateY(0);
+@media (hover: hover) and (pointer: fine) {
+  :hover > .roll > .roll-a,
+  a:hover .roll-a,
+  button:hover .roll-a {
+    transform: translateY(-105%);
+  }
+  :hover > .roll > .roll-b,
+  a:hover .roll-b,
+  button:hover .roll-b {
+    transform: translateY(0);
+  }
 }
 
 .fill-btn {
@@ -180,8 +190,10 @@ button:hover .roll-b {
   transition: transform .55s var(--ease-door);
   z-index: -1;
 }
-.fill-btn:hover:before {
-  transform: scaleY(1);
+@media (hover: hover) and (pointer: fine) {
+  .fill-btn:hover:before {
+    transform: scaleY(1);
+  }
 }
 
 @keyframes scroll-hint {
@@ -208,17 +220,19 @@ button:hover .roll-b {
   animation: marquee var(--marquee-duration, 70s) linear infinite;
 }
 
-.scroll-zoom {
-  animation: linear both scroll-zoom;
-  animation-timeline: view();
-  animation-range: entry cover 55%;
-}
+@supports (animation-timeline: view()) {
+  .scroll-zoom {
+    animation: linear both scroll-zoom;
+    animation-timeline: view();
+    animation-range: entry cover 55%;
+  }
 
-.scroll-grow {
-  transform-origin: 0;
-  animation: linear both scroll-grow;
-  animation-timeline: view();
-  animation-range: entry 40% cover 45%;
+  .scroll-grow {
+    transform-origin: 0;
+    animation: linear both scroll-grow;
+    animation-timeline: view();
+    animation-range: entry 40% cover 45%;
+  }
 }
 
 .no-scrollbar {

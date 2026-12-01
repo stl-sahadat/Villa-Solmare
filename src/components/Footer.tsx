@@ -135,7 +135,7 @@ export function Footer({
 
       {/* Copyright Sub-Bar */}
       <div
-        className={`mx-auto mt-10 flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-border pt-6 pb-28 text-sm text-muted-foreground md:pb-8 ${padding}`}
+        className={`mx-auto mt-10 flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-border pt-6 pb-12 text-sm text-muted-foreground md:pb-8 ${padding}`}
       >
         <p>
           © {currentYear} {legal.owner}. {displayRights}

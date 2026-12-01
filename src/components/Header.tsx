@@ -48,7 +48,7 @@ function ThemeToggle({
       aria-label={labels.action}
       aria-pressed={isNight}
       title={isNight ? labels.day : labels.night}
-      className={`group flex h-11 items-center gap-2 rounded-full px-3 text-[0.95rem] ${className}`}
+      className={`group flex h-10 sm:h-11 items-center gap-1.5 sm:gap-2 rounded-full px-2 sm:px-3 text-[0.9rem] sm:text-[0.95rem] ${className}`}
     >
       <span aria-hidden="true" className="relative block h-[18px] w-[18px] rounded-full border border-current">
         <span
@@ -97,7 +97,7 @@ function LanguageToggle({ className = "" }: { className?: string }) {
       onClick={toggleLang}
       aria-label={lang === "en" ? "বাংলা ভাষায় দেখুন" : "Switch to English"}
       title={lang === "en" ? "বাংলা সংস্করণে পরিবর্তন করুন (Charukola Font)" : "Switch to English"}
-      className={`group relative flex h-11 w-11 items-center justify-center rounded-full border border-current/20 transition-all duration-500 hover:border-current/60 hover:bg-current/5 ${className}`}
+      className={`group relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border border-current/20 transition-all duration-500 hover:border-current/60 hover:bg-current/5 ${className}`}
     >
       <GlobeIcon className="h-[19px] w-[19px] transition-transform duration-700 [transition-timing-function:var(--ease-door)] group-hover:rotate-90" />
       <span
@@ -157,12 +157,18 @@ export function Header({
   const scrollToSection = (targetId: string) => {
     const cleanId = targetId.replace(/^[/#]+/, "");
     if (!cleanId || cleanId === "top") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (document.getElementById("top")) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        window.location.href = "/";
+      }
       return;
     }
     const el = document.getElementById(cleanId);
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.location.href = `/${cleanId}`;
     }
   };
 
@@ -204,22 +210,28 @@ export function Header({
     };
   }, [isStatic]);
 
-  // Floating mobile bar visibility observer
+  // Floating mobile bar visibility observer: hide near booking section AND footer
   useEffect(() => {
     if (isStatic) return;
 
     let isNearBooking = false;
+    let isNearFooter = false;
     const checkScroll = () => {
-      setIsBarVisible(window.scrollY > 0.5 * window.innerHeight && !isNearBooking);
+      setIsBarVisible(window.scrollY > 0.5 * window.innerHeight && !isNearBooking && !isNearFooter);
     };
 
     const target = hideBarNear ? document.querySelector(hideBarNear) : null;
-    const nearObserver = new IntersectionObserver(([entry]) => {
-      isNearBooking = entry.isIntersecting;
+    const footerEl = document.querySelector("footer");
+    const nearObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === target) isNearBooking = entry.isIntersecting;
+        if (entry.target === footerEl) isNearFooter = entry.isIntersecting;
+      }
       checkScroll();
     });
 
     if (target) nearObserver.observe(target);
+    if (footerEl) nearObserver.observe(footerEl);
     checkScroll();
 
     window.addEventListener("scroll", checkScroll, { passive: true });
@@ -261,13 +273,13 @@ export function Header({
       {/* Top Glass / Shadow Backdrops */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-x-0 top-0 z-40 h-24 backdrop-blur-md transition-[opacity,background-color] duration-500 [mask-image:linear-gradient(to_bottom,#000_45%,transparent)] md:h-28 ${
-          tone === "dark" ? "bg-screen/50" : "bg-background/40"
+        className={`pointer-events-none fixed inset-x-0 top-0 z-40 h-20 backdrop-blur-md transition-[opacity,background-color] duration-500 [mask-image:linear-gradient(to_bottom,#000_60%,transparent)] md:h-28 ${
+          tone === "dark" ? "bg-screen/80" : "bg-background/85"
         } ${isBackdropVisible ? "opacity-100" : "opacity-0"}`}
       />
       <div
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-x-0 top-0 z-40 h-28 bg-gradient-to-b from-screen/55 to-transparent transition-opacity duration-500 ${
+        className={`pointer-events-none fixed inset-x-0 top-0 z-40 h-24 md:h-28 bg-gradient-to-b from-screen/65 to-transparent transition-opacity duration-500 ${
           tone === "footage" ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -280,14 +292,14 @@ export function Header({
             : "text-foreground"
         }`}
       >
-        <div className="flex h-16 items-center justify-between px-5 sm:px-8 md:h-20 md:px-12">
+        <div className="flex h-16 items-center justify-between gap-2 px-4 sm:px-8 md:h-20 md:px-12">
           {/* Brand Name with Roll Effect */}
-          <a href="/" onClick={(e) => { e.preventDefault(); scrollToSection("top"); }} className="font-display text-2xl md:text-[1.7rem]">
+          <a href="/" onClick={(e) => { e.preventDefault(); scrollToSection("top"); }} className="font-display text-[1.3rem] sm:text-2xl md:text-[1.7rem] whitespace-nowrap shrink-0">
             <Roll>{name}</Roll>
           </a>
 
           {/* Right Header Navigation & Actions */}
-          <div className="flex items-center gap-1 md:gap-3">
+          <div className="flex items-center gap-0.5 sm:gap-1 md:gap-3 shrink-0">
             <ThemeToggle labels={{ day: t.ui.day, night: t.ui.night, action: t.ui.theme }} />
             <LanguageToggle />
 
@@ -308,10 +320,10 @@ export function Header({
               aria-expanded={isMenuOpen}
               aria-controls="site-menu"
               onClick={openMenu}
-              className="flex h-11 items-center gap-3 rounded-full px-3 text-[0.95rem]"
+              className="flex h-10 sm:h-11 items-center gap-2 sm:gap-3 rounded-full px-2 sm:px-3 text-[0.9rem] sm:text-[0.95rem]"
             >
               <Roll>{t.ui.menu}</Roll>
-              <span aria-hidden="true" className="flex w-6 flex-col gap-[5px]">
+              <span aria-hidden="true" className="flex w-5 sm:w-6 flex-col gap-[5px]">
                 <span className="h-px w-full bg-current" />
                 <span className="h-px w-2/3 self-end bg-current" />
               </span>
@@ -330,7 +342,7 @@ export function Header({
           closeMenu();
         }}
         onClick={(e) => e.target === e.currentTarget && closeMenu()}
-        className="fixed inset-0 m-0 h-dvh w-screen overflow-hidden bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+        className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none overflow-hidden bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm"
       >
         <div
           className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-[1.75rem] bg-screen text-screen-foreground transition-[transform,clip-path] duration-700 [transition-timing-function:var(--ease-door)] md:inset-0 md:max-h-none md:rounded-none md:[--menu-clip:100%] md:[--menu-y:0%]"
@@ -347,9 +359,9 @@ export function Header({
             />
 
             {/* Modal Header */}
-            <div className="flex h-14 items-center justify-between md:h-20">
-              <span className="font-display text-2xl md:text-[1.7rem]">{name}</span>
-              <div className="flex items-center gap-2">
+            <div className="flex h-14 items-center justify-between gap-3 md:h-20">
+              <span className="font-display text-xl sm:text-2xl md:text-[1.7rem] whitespace-nowrap">{name}</span>
+              <div className="flex items-center gap-2 shrink-0">
                 <LanguageToggle />
                 <button
                   type="button"
@@ -380,7 +392,7 @@ export function Header({
                       }}
                       onMouseEnter={() => setHoveredIndex(idx)}
                       onFocus={() => setHoveredIndex(idx)}
-                      className={`flex items-baseline gap-4 font-display text-[clamp(2.6rem,6.5vw,5.75rem)] leading-[1.08] transition-[transform,color] duration-700 [transition-timing-function:var(--ease-door)] ${
+                      className={`flex items-baseline gap-4 font-display text-[clamp(2rem,6vw,5.75rem)] leading-[1.12] transition-[transform,color] duration-700 [transition-timing-function:var(--ease-door)] ${
                         hoveredIndex === idx ? "text-screen-foreground" : "text-screen-foreground/70"
                       }`}
                       style={{

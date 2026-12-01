@@ -66,22 +66,26 @@ export function Arrival({
               </Reveal>
 
               <Reveal variant="rise" open={isOpen} delay={80} static={isStatic} as="h1" className="mt-1">
-                <span className="block font-display text-[clamp(3.75rem,14vw,13.5rem)] leading-[0.88] font-[340] tracking-[-0.035em]">
+                <span
+                  className={`block font-display text-[clamp(3.25rem,13vw,13.5rem)] font-[340] tracking-[-0.035em] ${
+                    lang === "bn" ? "leading-[1.16]" : "leading-[0.88]"
+                  }`}
+                >
                   {name}
                 </span>
               </Reveal>
 
-              <div className="mt-5 flex flex-wrap items-end justify-between gap-6 md:mt-7">
+              <div className="mt-4 flex flex-wrap items-end justify-between gap-4 md:mt-7 md:gap-6">
                 <Reveal variant="rise" open={isOpen} delay={160} static={isStatic} className="max-w-[30ch]">
-                  <p className="text-lg text-screen-foreground md:text-xl">{displayTagline}</p>
+                  <p className="text-base sm:text-lg text-screen-foreground md:text-xl">{displayTagline}</p>
                 </Reveal>
 
-                <Reveal variant="rise" open={isOpen} delay={220} static={isStatic} className="hidden md:block">
-                  <span className="flex items-center gap-3 text-sm text-screen-foreground">
+                <Reveal variant="rise" open={isOpen} delay={220} static={isStatic} className="shrink-0">
+                  <span className="flex items-center gap-2.5 text-xs sm:text-sm text-screen-foreground/90">
                     {displayHint}
                     <span
                       aria-hidden="true"
-                      className="relative block h-10 w-px overflow-hidden bg-screen-foreground/30"
+                      className="relative block h-8 sm:h-10 w-px overflow-hidden bg-screen-foreground/30"
                     >
                       <span className="absolute inset-x-0 top-0 h-1/2 bg-screen-foreground motion-safe:animate-[scroll-hint_2s_var(--ease-door)_infinite]" />
                     </span>

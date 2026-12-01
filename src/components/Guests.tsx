@@ -168,7 +168,7 @@ export function Guests({
                 <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
                   <polygon points="5 3 19 12 5 21 5 3" />
                 </svg>
-                <span>{ui.play}</span>
+                <span>{t.ui.play}</span>
               </>
             ) : (
               <>
@@ -176,7 +176,7 @@ export function Guests({
                   <rect x="6" y="4" width="4" height="16" />
                   <rect x="14" y="4" width="4" height="16" />
                 </svg>
-                <span>{ui.pause}</span>
+                <span>{t.ui.pause}</span>
               </>
             )}
           </button>

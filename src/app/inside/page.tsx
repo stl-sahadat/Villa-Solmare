@@ -24,7 +24,7 @@ export default function InsidePage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-primary/20 selection:text-foreground">
       <Header items={navigation} />
-      <main className="pt-24 md:pt-32">
+      <main>
         <Walk />
       </main>
       <Footer />

@@ -109,6 +109,7 @@ export function CanvasSequence({
   const fadeRef = useRef<HTMLDivElement>(null);
 
   const [isReady, setIsReady] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [currentProgress, setCurrentProgress] = useState(0);
 
@@ -122,12 +123,21 @@ export function CanvasSequence({
   const smoothedProgressRef = useRef(0);
   const targetProgressRef = useRef(0);
   const lastDrawnFrameRef = useRef(-1);
+  const stepsRef = useRef(steps);
+  const fadeOutRef = useRef(fadeOut);
+
+  stepsRef.current = steps;
+  fadeOutRef.current = fadeOut;
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   // Active resolution config based on portrait / desktop width
   const totalFrames = sequence.frames;
 
   useEffect(() => {
-    if (!shouldAnimate) return;
+    if (!shouldAnimate || !hasMounted) return;
 
     const sectionEl = sectionRef.current;
     const canvasEl = canvasRef.current;
@@ -152,17 +162,6 @@ export function CanvasSequence({
       ? sequence.mobile
       : [...sequence.desktop].reverse().find((res) => res.width >= window.innerWidth * dpr) ??
         sequence.desktop[0];
-
-    const resizeCanvas = () => {
-      const cw = stickyEl.clientWidth;
-      const ch = stickyEl.clientHeight;
-      canvasEl.width = Math.round(cw * dpr);
-      canvasEl.height = Math.round(ch * dpr);
-      canvasEl.style.width = `${cw}px`;
-      canvasEl.style.height = `${ch}px`;
-      lastDrawnFrameRef.current = -1;
-      drawCurrentFrame(true);
-    };
 
     // Nearest Loaded Neighbor Draw
     const drawCurrentFrame = (force = false) => {
@@ -197,17 +196,37 @@ export function CanvasSequence({
 
       const cw = canvasEl.width;
       const ch = canvasEl.height;
-      const scale = Math.max(cw / activeRes.width, ch / activeRes.height);
-      const dw = activeRes.width * scale;
-      const dh = activeRes.height * scale;
+      if (cw === 0 || ch === 0) return;
+      const iw = img.naturalWidth || activeRes.width;
+      const ih = img.naturalHeight || activeRes.height;
+      const scale = Math.max(cw / iw, ch / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
 
       ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
       lastDrawnFrameRef.current = nearestIndex;
     };
 
+    const resizeCanvas = () => {
+      const cw = stickyEl.clientWidth;
+      const ch = stickyEl.clientHeight;
+      if (cw === 0 || ch === 0) return;
+      const nextW = Math.round(cw * dpr);
+      const nextH = Math.round(ch * dpr);
+      if (canvasEl.width !== nextW || canvasEl.height !== nextH) {
+        canvasEl.width = nextW;
+        canvasEl.height = nextH;
+        canvasEl.style.width = `${cw}px`;
+        canvasEl.style.height = `${ch}px`;
+        lastDrawnFrameRef.current = -1;
+        drawCurrentFrame(true);
+      }
+    };
+
     const updateScrollProgress = () => {
       const rect = sectionEl.getBoundingClientRect();
-      const scrollable = rect.height - window.innerHeight;
+      const viewportH = stickyEl.clientHeight || window.innerHeight;
+      const scrollable = rect.height - viewportH;
       targetProgressRef.current = scrollable > 0 ? clamp01(-rect.top / scrollable) : 0;
     };
 
@@ -215,11 +234,12 @@ export function CanvasSequence({
       const p = smoothedProgressRef.current;
       stickyEl.style.setProperty("--p", p.toFixed(4));
 
-      if (fadeRef.current && fadeOut) {
+      if (fadeRef.current && fadeOutRef.current) {
         fadeRef.current.style.opacity = String(clamp01((p - 0.85) / 0.15));
       }
 
-      const stepIdx = steps.findIndex((s) => p >= s.from && p < s.to);
+      const activeSteps = stepsRef.current;
+      const stepIdx = activeSteps.findIndex((s) => p >= s.from && p < s.to);
       if (stepIdx !== lastStepIndex) {
         lastStepIndex = stepIdx;
         setCurrentStep(stepIdx);
@@ -227,11 +247,12 @@ export function CanvasSequence({
       }
     };
 
+    const lerpFactor = isPortrait ? 0.28 : 0.18;
+
     const renderLoop = () => {
       const diff = targetProgressRef.current - smoothedProgressRef.current;
-      // 0.18 LERP smoothing factor
       smoothedProgressRef.current =
-        Math.abs(diff) < 0.0005 ? targetProgressRef.current : smoothedProgressRef.current + 0.18 * diff;
+        Math.abs(diff) < 0.0005 ? targetProgressRef.current : smoothedProgressRef.current + lerpFactor * diff;
 
       drawCurrentFrame();
       updateCSSVariablesAndSteps();
@@ -320,6 +341,10 @@ export function CanvasSequence({
       if (isVisibleInViewport) {
         scheduleRender();
       } else {
+        updateScrollProgress();
+        smoothedProgressRef.current = targetProgressRef.current;
+        drawCurrentFrame();
+        updateCSSVariablesAndSteps();
         isLoopRunning = false;
         cancelAnimationFrame(rafId);
       }
@@ -337,6 +362,8 @@ export function CanvasSequence({
     updateCSSVariablesAndSteps();
 
     window.addEventListener("scroll", scheduleRender, { passive: true });
+    window.addEventListener("touchmove", scheduleRender, { passive: true });
+    window.addEventListener("touchstart", scheduleRender, { passive: true });
     window.addEventListener("resize", scheduleRender);
 
     return () => {
@@ -347,11 +374,13 @@ export function CanvasSequence({
       visibilityObserver.disconnect();
       resizeObserver.disconnect();
       window.removeEventListener("scroll", scheduleRender);
+      window.removeEventListener("touchmove", scheduleRender);
+      window.removeEventListener("touchstart", scheduleRender);
       window.removeEventListener("resize", scheduleRender);
       framesRef.current = [];
       setIsReady(false);
     };
-  }, [sequence, isPortrait, priority, shouldAnimate, steps, totalFrames, fadeOut]);
+  }, [sequence, isPortrait, hasMounted, priority, shouldAnimate, totalFrames]);
 
   const desktopPrimary = sequence.desktop[0];
   const mobilePrimary = sequence.mobile;
