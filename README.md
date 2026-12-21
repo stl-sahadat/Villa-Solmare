@@ -7,8 +7,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org)
 
 > Production URL: [https://villa-solmare.pages.dev](https://villa-solmare.pages.dev)  
-> Repository: [https://github.com/stl-sahadat/Villa-Solmare](https://github.com/stl-sahadat/Villa-Solmare)  
-> Administration Portal: [https://villa-solmare.pages.dev/admin](https://villa-solmare.pages.dev/admin)
+> Repository: [https://github.com/stl-sahadat/Villa-Solmare](https://github.com/stl-sahadat/Villa-Solmare)
 
 ---
 
